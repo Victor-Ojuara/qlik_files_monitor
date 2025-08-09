@@ -1,0 +1,308 @@
+// Aplicativo para ler todos os arquivos de entrada e saída em um processo de ETL feito no qlik.
+// O prompt vai ler todos os arquivos que foram carregados em uma determinada pasta no dia de hoje, listando o carregamento em tabela.
+// vale lembrar que no versionamento dos seus arquivos com tabelas, deve conter a data do arquivo.
+
+
+// 1ª Sessão - variaveis
+
+// Paths de entrada - tradutor
+
+Let FolderPath_R001 = 'lib';
+Let FolderPath_R002 = 'lib';
+Let FolderPath_R003 = 'lib';
+Let FolderPath_Z001_csv = 'lib://z001_landing_zone/csv/';
+Let FolderPath_Z001_qvd = 'lib://z001_landing_zone/qvd/';
+
+// ------------------------------------------------------------------------------------------------
+// Paths de saída - transformador
+
+Let Path_R001 = 'lib://aplicativo/v01.03/output/';
+//Let Path_R002 =
+Let Path_R003 = 'lib://aplicativo/v01.01/output/';
+
+
+// ------------------------------------------------------------------------------------------------
+// variáveis de funções
+
+Let vtoday = Date(Today(), 'YYYYMMDD');
+Let FilesFound = 0;
+
+
+// ------------------------------------------------------------------------------------------------
+
+// 2ª Sessão - monitoramento (input)
+
+// input Ruptura (tradutor) - R001
+
+For Each File in Filelist('$(FolderPath_R001)')
+    If WildMatch('$(File)', '*.qvd') Then    
+    	TRACE ENTROU NO QVD -> $(File);
+    
+        If IsNum(Left(Right('$(File)', 12),8)) THEN
+        TRACE ENTROU NO NUMERICO -> $(File);
+        
+        	Let vFileDate = Date(FileTime('$(File)'), 'YYYYMMDD');
+            TRACE FILEDATE -> $(vFileDate);
+
+            If $(vFileDate) = $(vtoday) THEN
+            	TRACE ENTROU NO DIA -> $(File);
+                InputR001:
+                LOAD
+                    'input'                                 			as Entrada_Saida,
+                    'R001'                                  			as Aplicativo,
+                    '$(File)'							   			 	as NomeArquivo,
+                    Date(Date#($(vFileDate),'YYYYMMDD'),'DD/MM/YYYY')	as Data
+                AutoGenerate 1;         
+            End If; // if today
+            
+        ELSE
+        		Let vFileDate = Date(FileTime('$(File)'), 'YYYYMMDD');
+                InputR001:
+                LOAD
+                    'input'                                 			as Entrada_Saida,
+                    'R001'                                  			as Aplicativo,
+                    '$(File)'							   				as NomeArquivo,
+                    Date(Date#($(vFileDate),'YYYYMMDD'),'DD/MM/YYYY')	as Data
+                AutoGenerate 1;
+        End If; // if num        
+	End If;  //if qvd
+NEXT;
+
+// ------------------------------------------------------------- -------------------------------------------------------------
+// input Qualidade_Previsão (tradutor) - R002
+
+// For Each File in Filelist('$(FolderPath_R002)')
+//     If WildMatch('$(File)', '*.qvd') Then    
+    
+//         If IsNum(Left(Right('$(File)', 12),8)) THEN
+        
+//         	Let vFileDate = Date(FileTime('$(File)'), 'YYYYMMDD');
+//             If $(vFileDate) = $(vtoday) THEN
+//                 InputR003:
+//                 LOAD
+//                     'input'                                 			as Entrada_Saida,
+//                     'R002'                                  			as Aplicativo,
+//                     '$(File)'							   			 	as NomeArquivo,
+//                     Date(Date#($(vFileDate),'YYYYMMDD'),'DD/MM/YYYY')	as Data
+//                 AutoGenerate 1;         
+//             End If; // if today
+            
+//         ELSE
+//         		Let vFileDate = Date(FileTime('$(File)'), 'YYYYMMDD');
+//                 InputR003:
+//                 LOAD
+//                     'input'                                 			as Entrada_Saida,
+//                     'R002'                                  			as Aplicativo,
+//                     '$(File)'							   				as NomeArquivo,
+//                     Date(Date#($(vFileDate),'YYYYMMDD'),'DD/MM/YYYY')	as Data
+//                 AutoGenerate 1;
+//         End If; // if num        
+// 	End If;  //if qvd
+// NEXT;
+
+
+
+// exit script;
+
+
+
+// ------------------------------------------------------------- -------------------------------------------------------------
+// input OTIF (tradutor) - R003
+
+For Each File in Filelist('$(FolderPath_R003)')
+    If WildMatch('$(File)', '*.qvd') Then    
+    
+        If IsNum(Left(Right('$(File)', 12),8)) THEN
+        
+        	Let vFileDate = Date(FileTime('$(File)'), 'YYYYMMDD');
+            If $(vFileDate) = $(vtoday) THEN
+                InputR003:
+                LOAD
+                    'input'                                 			as Entrada_Saida,
+                    'R003'                                  			as Aplicativo,
+                    '$(File)'							   			 	as NomeArquivo,
+                    Date(Date#($(vFileDate),'YYYYMMDD'),'DD/MM/YYYY')	as Data
+                AutoGenerate 1;         
+            End If; // if today
+            
+        ELSE
+        		Let vFileDate = Date(FileTime('$(File)'), 'YYYYMMDD');
+                InputR003:
+                LOAD
+                    'input'                                 			as Entrada_Saida,
+                    'R003'                                  			as Aplicativo,
+                    '$(File)'							   				as NomeArquivo,
+                    Date(Date#($(vFileDate),'YYYYMMDD'),'DD/MM/YYYY')	as Data
+                AutoGenerate 1;
+        End If; // if num        
+	End If;  //if qvd
+NEXT;
+
+// ------------------------------------------------------------- -------------------------------------------------------------
+// Input landing Zone (tradutor) (csv) - Z001
+
+For Each File in Filelist('$(FolderPath_Z001_csv)')
+    If WildMatch('$(File)', '*.csv') Then    
+    
+        If IsNum(Left(Right('$(File)', 12),8)) THEN
+        
+        	Let vFileDate = Date(FileTime('$(File)'), 'YYYYMMDD');
+            If $(vFileDate) = $(vtoday) THEN
+                InputZ001:
+                LOAD
+                    'input'                                 			as Entrada_Saida,
+                    'Z001'                                  			as Aplicativo,
+                    '$(File)'							   			 	as NomeArquivo,
+                    Date(Date#($(vFileDate),'YYYYMMDD'),'DD/MM/YYYY')	as Data
+                AutoGenerate 1;         
+            End If; // if today
+            
+        ELSE
+        		Let vFileDate = Date(FileTime('$(File)'), 'YYYYMMDD');
+                InputZ001:
+                LOAD
+                    'input'                                 			as Entrada_Saida,
+                    'Z001'                                  			as Aplicativo,
+                    '$(File)'							   				as NomeArquivo,
+                    Date(Date#($(vFileDate),'YYYYMMDD'),'DD/MM/YYYY')	as Data
+                AutoGenerate 1;
+        End If; // if num        
+	End If;  //if qvd
+NEXT;
+
+// ------------------------------------------------------------- -------------------------------------------------------------
+// Input landing Zone (tradutor) (qvd) - Z001
+
+For Each File in Filelist('$(FolderPath_Z001_qvd)')
+    If WildMatch('$(File)', '*.qvd') Then    
+    
+        If IsNum(Left(Right('$(File)', 12),8)) THEN
+        
+        	Let vFileDate = Date(FileTime('$(File)'), 'YYYYMMDD');
+            If $(vFileDate) = $(vtoday) THEN
+                InputZ001:
+                LOAD
+                    'input'                                 			as Entrada_Saida,
+                    'Z001'                                  			as Aplicativo,
+                    '$(File)'							   			 	as NomeArquivo,
+                    Date(Date#($(vFileDate),'YYYYMMDD'),'DD/MM/YYYY')	as Data
+                AutoGenerate 1;         
+            End If; // if today
+            
+        ELSE
+        		Let vFileDate = Date(FileTime('$(File)'), 'YYYYMMDD');
+                InputZ001:
+                LOAD
+                    'input'                                 			as Entrada_Saida,
+                    'Z001'                                  			as Aplicativo,
+                    '$(File)'							   				as NomeArquivo,
+                    Date(Date#($(vFileDate),'YYYYMMDD'),'DD/MM/YYYY')	as Data
+                AutoGenerate 1;
+        End If; // if num        
+	End If;  //if qvd
+NEXT;
+
+
+// ------------------------------------------------------------------------------------------------
+3ª Sessão Monitoramento output
+// Output Ruptura (transformador) - R001
+
+FOR EACH File IN FILELIST('$(Path_R001)')
+    Let vFileDate = Date(FileTime('$(File)'), 'YYYYMMDD');
+    IF WildMatch('$(File)', '*$(vtoday).qvd') THEN
+        
+        OutputR001:
+        LOAD
+            'output'                                			as Entrada_Saida,
+            'R001'                                  			as Aplicativo,
+            '$(File)'		                        			as NomeArquivo,
+            Date(Date#($(vFileDate),'YYYYMMDD'),'DD/MM/YYYY')	as Data
+        AutoGenerate 1;       
+		Let FilesFound = 1;
+	End If;
+Next;
+
+If FilesFound = 0 Then
+		OutputR001:
+        Load
+            'output'                            as Entrada_Saida,
+            'R001'                              as Aplicativo,
+            'Error'                             as NomeArquivo,
+            Date(today()-10000, 'DD/MM/YYYY')   as Data
+		Autogenerate 1;
+End If;
+
+Let FilesFound = 0;
+
+
+// ------------------------------------------------------------- -------------------------------------------------------------
+
+// FOR EACH File IN FILELIST('$(Path_R002)')
+    
+//     IF WildMatch('$(File)', '*$(vtoday).qvd') THEN
+        
+//         OutputR001:
+//         LOAD
+//             'output'                                as Entrada_Saida,
+//             'qvd'                                   as Formato,
+//             'R001'                                  as Aplicativo,
+//             FileBaseName()                          as NomeArquivo,
+//             Date(Date(FileTime()), 'DD/MM/YYYY')    as Data,
+//             Time#(SubField(Time(FileTime()), ':', 1) - 3 & ':' & 
+//             SubField(Time(FileTime()), ':', 2) & ':' & 
+//             SubField(Time(FileTime()), ':', 3))     as Hora
+         
+//         From $(File) (qvd)
+//         Where RecNo() = 1;
+// 		Let FilesFound = 1;
+// 	End If;
+// Next;
+
+// If FilesFound = 0 Then
+// 		OutputR001:
+//         Load
+//             'output'                            as Entrada_Saida,
+//             'qvd'                               as Formato,
+//             'R001'                              as Aplicativo,
+//             'Error'                             as NomeArquivo,
+//             Date(today()-10000, 'DD/MM/YYYY')   as Data,
+//             Null()                              as Hora
+// 		Autogenerate 1;
+// END IF;
+
+// ------------------------------------------------------------- -------------------------------------------------------------
+// Output OTIF (transformador) - R003
+
+FOR EACH File IN FILELIST('$(Path_R003)')
+    Let vFileDate = Date(FileTime('$(File)'), 'YYYYMMDD');
+    IF WildMatch('$(File)', '*.qvd') THEN
+        
+        OutputR003:
+        LOAD
+            'output'                               				as Entrada_Saida,
+            'R003'                                  			as Aplicativo,
+            '$(File)'		                        			as NomeArquivo,
+            Date(Date#($(vFileDate),'YYYYMMDD'),'DD/MM/YYYY')	as Data  
+        Autogenerate 1;
+		Let FilesFound = 1;
+	End If;
+Next;
+
+If FilesFound = 0 Then
+		OutputR003:
+        Load
+            'output'                            as Entrada_Saida,
+            'R003'                              as Aplicativo,
+            'Error'                             as NomeArquivo,
+            Date(today()-10000, 'DD/MM/YYYY')   as Data
+		Autogenerate 1;
+End If;
+Let FilesFound = 0;
+// ------------------------------------------------------------- -------------------------------------------------------------
+
+
+
+
+
+
+
